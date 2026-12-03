@@ -1011,9 +1011,9 @@ Hub::launchProcess(int type, const std::string &prog, const std::vector<std::str
         if (std::filesystem::exists(prog, ec)) {
             path = prog;
 #ifdef _WIN32
-        } else if (filesystem::exists(prog + ".exe")) {
+        } else if (std::filesystem::exists(prog + ".exe")) {
             path = prog + ".exe";
-        } else if (filesystem::exists(prog + ".bat")) {
+        } else if (std::filesystem::exists(prog + ".bat")) {
             path = prog + ".bat";
 #endif
         } else {
