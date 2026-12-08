@@ -15,6 +15,7 @@
 #include "shmdata.h"
 #include <viskores/cont/ArrayRangeCompute.h>
 #include <viskores/cont/UnknownArrayHandle.h>
+#include <viskores/Math.h>
 #include <boost/mpl/for_each.hpp>
 
 namespace vistle {
@@ -114,6 +115,14 @@ void shm_array<T, allocator>::setHandle(const ArrayHandle &h)
     viskores::Range componentRange = rangePortal.Get(0);
     m_min = componentRange.Min;
     m_max = componentRange.Max;
+    // Vistle expects that min and max are NaN (if the array is NaN as well), but Viskores returns +/-Inf
+    if constexpr (std::is_floating_point_v<T>) {
+        if (m_size > 0 && m_min > m_max && viskores::IsInf(m_min) && viskores::IsInf(m_max)) {
+            m_min = viskores::Nan<T>();
+            m_max = viskores::Nan<T>();
+        }
+    }
+
     assert(m_size == 0 || bounds_valid());
 #else
     resize(h.GetNumberOfValues());
